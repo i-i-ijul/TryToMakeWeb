@@ -1,0 +1,41 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F5F5F5
+  BorderColor #000000
+  FontSize 14
+}
+skinparam actorStyle stickman
+
+title **Use Case SI Manajemen Kelas**
+
+actor "Mahasiswa" as Mhs
+actor "Dosen" as Dsn
+actor "Admin" as Adm
+
+rectangle "Sistem Informasi Manajemen Kelas" {
+  
+  usecase "Melihat Daftar " as U1
+  usecase "Melakukan Pemesanan" as U2
+  usecase "Mengelola Ruangan" as U3
+  usecase "Login" as U4
+  usecase "Logout" as U5
+}
+
+' --- Hubungan aktor ke use case ---
+Mhs --> U1
+Mhs --> U2
+
+Dsn --> U2
+
+Adm --> U3
+
+' --- Relasi include dan extend ---
+U2 ..> U4 : <<include>>
+U3 ..> U4 : <<include>>
+U1 ..> U4 : <<include>>
+
+U5 ..> U4 : <<extend>>
+
+@enduml

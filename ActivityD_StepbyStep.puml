@@ -1,0 +1,137 @@
+@startuml
+' Slide A: Langkah 1 - Isi Formulir & Validasi
+partition "Mahasiswa" {
+  start
+  :Isi formulir pendaftaran\n(Input data pribadi, akademik, kontak);
+  :Kirim data ke Backend;
+  stop
+}
+
+partition "Backend" {
+  start
+  :Terima data formulir;
+  :Validasi kelengkapan data;
+  if (Data lengkap?) then (ya)
+    :Terima & simpan sementara;
+    stop
+  else (tidak)
+    :Kirim pesan error ke Mahasiswa\n(minta pelengkapan);
+    stop
+  endif
+}
+@enduml
+
+
+@startuml
+' Slide B: Langkah 2 - Unggah Dokumen & Cek Format/Ukuran
+partition "Mahasiswa" {
+  start
+  repeat
+    :Unggah dokumen (KTM);
+    :Kirim dokumen ke Backend;
+  repeat while (Dokumen valid? = tidak)
+  :Selesai unggah dokumen valid;
+  stop
+}
+
+partition "Backend" {
+  start
+  :Terima dokumen;
+  :Cek format & ukuran file;
+  if (Format & ukuran OK?) then (ya)
+    :Konfirmasi dokumen valid ke Mahasiswa;
+    stop
+  else (tidak)
+    :Kirim feedback -> Mahasiswa (minta perbaikan);
+    stop
+  endif
+}
+@enduml
+
+
+@startuml
+' Slide C: Langkah 3 - Generate kode pembayaran & proses pembayaran
+partition "Backend" {
+  start
+  :Terima pendaftaran lengkap;
+  :Simpan pendaftaran (status=Menunggu Konfirmasi);
+  :Generate nomor PengurusOrganisasi;
+  :Kirim instruksi + kode ke PengurusOrganisasi;
+  stop
+}
+
+partition "Pengurus Organisasi" {
+  start
+  :Terima instruksi & kode;
+  :Tampilkan instruksi pendaftaran ke Mahasiswa\n(divisi);
+  stop
+}
+
+partition "Mahasiswa" {
+  start
+  :Memilih divisi;
+  :Submit pilihan ke PengurusOrganisasi;
+  stop
+}
+@enduml
+
+
+@startuml
+' Slide D: Langkah 4 - Verifikasi Data & Pembayaran (Admin)
+partition "Pengurus Organisasi" {
+  start
+  :Proses penerimaan;
+  if (Penerimaan berhasil?) then (ya)
+    :Kirim konfirmasi & bukti ke Backend;
+  else (tidak)
+    :Kirim notifikasi gagal ke Mahasiswa;
+    stop
+  endif
+  stop
+}
+
+partition "Backend" {
+  start
+  :Terima konfirmasi penerimaan;
+  :Update status = Diterima;
+  :Kirim notifikasi & bukti ke Admin untuk verifikasi;
+  stop
+}
+
+partition "Admin" {
+  start
+  :Terima notifikasi & bukti;
+  :Periksa data, dokumen & bukti pembayaran;
+  if (Verifikasi OK?) then (ya)
+    :Tandai pendaftaran = Terverifikasi;
+    :Proses seleksi / penilaian (jika ada);
+    :Tentukan hasil seleksi;
+  else (tidak)
+    :Kirim feedback / tolak -> Mahasiswa;
+  endif
+  stop
+}
+@enduml
+
+@startuml
+' Slide E: Langkah 5 - Publish hasil & Mahasiswa melihat / daftar ulang
+partition "Backend" {
+  start
+  :Terima update hasil dari Admin;
+  :Publish hasil seleksi (notifikasi/email/SMS);
+  stop
+}
+
+partition "Mahasiswa" {
+  start
+  :Login ke sistem;
+  :Lihat hasil seleksi;
+  if (Diterima?) then (ya)
+    :Lanjut ke proses wawancara;
+    stop
+  else (tidak)
+    :Akhiri proses (tidak terdaftar);
+    stop
+  endif
+}
+@enduml

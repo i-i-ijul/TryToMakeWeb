@@ -1,0 +1,27 @@
+
+' =========================
+' 08 - Use Case Diagram (Fitur Utama Sistem Pendaftaran UMY)
+' =========================
+@startuml
+left to right direction
+actor Mahasiswa
+actor "Petugas Verifikasi" as Verifikator
+actor "Petugas Keuangan" as Keuangan
+
+rectangle "Sistem Pendaftaran UMY" {
+    usecase "Daftar Program" as UC1
+    usecase "Unggah Dokumen" as UC2
+    usecase "Bayar Pendaftaran" as UC3
+    usecase "Verifikasi Dokumen" as UC4
+    usecase "Konfirmasi Penerimaan" as UC5
+}
+
+Mahasiswa --> UC1
+Mahasiswa --> UC2
+Mahasiswa --> UC3
+Verifikator --> UC4
+Keuangan --> UC3
+UC2 .> UC1 : <<include>>
+UC4 .> UC1 : <<extend>>
+
+@enduml

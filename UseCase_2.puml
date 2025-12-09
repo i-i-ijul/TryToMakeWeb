@@ -1,0 +1,54 @@
+@startuml
+' 08 - Use Case Diagram (Fitur Utama Sistem Pendaftaran UMY)
+left to right direction
+
+actor Mahasiswa
+actor "Petugas Verifikasi" as Verifikator
+actor "Petugas Keuangan" as Keuangan
+actor "PaymentGateway" as PG
+
+rectangle "Sistem Pendaftaran UMY" {
+    usecase "Daftar Program / Submit Pendaftaran" as UC_Daftar
+    usecase "Isi Formulir" as UC_IsiForm
+    usecase "Unggah Dokumen" as UC_Unggah
+    usecase "Bayar Pendaftaran" as UC_Bayar
+    usecase "Generate Kode Pembayaran" as UC_GenerateKode
+    usecase "Verifikasi Dokumen" as UC_VerifDok
+    usecase "Verifikasi Pembayaran" as UC_VerifBayar
+    usecase "Publish Hasil Seleksi" as UC_Publish
+    usecase "Lihat Hasil & Daftar Ulang" as UC_LihatDaftarUlang
+}
+
+' Mahasiswa melakukan langkah-langkah utama
+Mahasiswa --> UC_Daftar
+Mahasiswa --> UC_IsiForm
+Mahasiswa --> UC_Unggah
+Mahasiswa --> UC_Bayar
+Mahasiswa --> UC_LihatDaftarUlang
+
+' Hubungan include: langkah-langkah yang selalu bagian dari proses pendaftaran
+UC_Daftar .> UC_IsiForm : <<include>>
+UC_Daftar .> UC_Unggah : <<include>>
+UC_Daftar .> UC_Bayar : <<include>>
+
+' Generate kode pembayaran adalah bagian teknis dari pembayaran
+UC_Bayar .> UC_GenerateKode : <<include>>
+PG --> UC_GenerateKode
+Keuangan --> UC_GenerateKode
+
+' Verifikasi adalah aktivitas lanjutan setelah submit / bayar — gunakan extend
+UC_Daftar .> UC_VerifDok : <<extend>> 
+UC_Bayar  .> UC_VerifBayar : <<extend>>
+
+' Aktor yang melakukan verifikasi
+Verifikator --> UC_VerifDok
+Keuangan --> UC_VerifBayar
+
+' Publish hasil dan mahasiswa melihat / daftar ulang
+UC_Publish <-- UC_VerifDok
+UC_Publish <-- UC_VerifBayar
+UC_Publish --> UC_LihatDaftarUlang
+' Admin / Verifikator juga bisa memicu publish (opsional)
+Verifikator --> UC_Publish
+
+@enduml

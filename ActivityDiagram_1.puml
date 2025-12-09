@@ -1,0 +1,92 @@
+@startuml
+' 09 - Activity Diagram (Alur pendaftaran end-to-end)
+' Swimlanes: Mahasiswa, Backend, PaymentGateway, Admin
+
+partition "Mahasiswa" {
+  start
+  :Isi formulir pendaftaran\n(Input data pribadi, akademik, kontak);
+  :Validasi kelengkapan data;
+  if (Data lengkap?) then (ya)
+    repeat
+      :Unggah dokumen (KTM);
+      :Cek format & ukuran file;
+    repeat while (Dokumen valid? = tidak)
+    :Pilih divisi dan konfirmasi;
+    note right
+      Data & dokumen dikirim ke Backend
+    end note
+  else (tidak)
+    :Tampilkan error -> minta pelengkapan;
+    stop
+  endif
+}
+
+partition "Backend" {
+  :Terima data pendaftaran dan dokumen;
+  :Validasi kelengkapan & integritas dokumen;
+  if (Dokumen valid?) then (ya)
+    :Simpan pendaftaran (status = Menunggu Validasi);
+    :Generate seleksi;
+    note right
+      Instruksi & Chat Ke Pengurus Organisasi
+    end note
+  else (tidak)
+    :Kirim feedback ke Mahasiswa (minta perbaikan dokumen);
+    note left
+      Backend memberi tahu Mahasiswa untuk perbaikan
+    end note
+    stop
+  endif
+}
+
+partition "PengurusOrganisasi" {
+  :Terima instruksi penerimaan (kode);
+  :Tampilkan instruksi penerimaan ke Mahasiswa\n(Diterima / Ditolak);
+  :Menunggu penerimaan oleh Mahasiswa;
+  if (Diterima?) then (ya)
+    :Kirim konfirmasi & bukti penerimaan ke Backend;
+  else (TIdak)
+    :Kirim notifikasi gagal ke Mahasiswa;
+    stop
+  endif
+}
+
+partition "Backend" {
+  :Terima konfirmasi pendaftaran;
+  :Simpan status pendaftaran;
+  :Kirim notifikasi pendaftaran ke Admin untuk verifikasi;
+}
+
+partition "Admin" {
+  :Periksa data & bukti penerimaan (verifikasi manual);
+  if (Verifikasi OK?) then (ya)
+    :Tandai pendaftaran = Terverifikasi;
+    :Proses tahap seleksi / penilaian (jika ada);
+    :Tetapkan hasil seleksi (Diterima / Tidak Diterima);
+    note right
+      Backend akan meng-update status hasil seleksi
+    end note
+  else (tidak)
+    :Kirim feedback / tolak ke Mahasiswa;
+    note left
+      Status di-update = Butuh Perbaikan
+    end note
+    stop
+  endif
+}
+
+partition "Backend" {
+  :Publish hasil seleksi (notifikasi siap dilihat oleh Mahasiswa);
+}
+
+partition "Mahasiswa" {
+  :Login dan lihat hasil seleksi;
+  if (Diterima?) then (ya)
+    :Lanjut ke tahap Wawancara;
+    stop
+  else (tidak)
+    :Akhiri proses (tidak terdaftar);
+    stop
+  endif
+}
+@enduml

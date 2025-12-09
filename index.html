@@ -1,0 +1,416 @@
+77  <!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sistem Pendaftaran Organisasi – Demo</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --card:#111827;         /* gray-900 */
+      --muted:#94a3b8;        /* slate-400 */
+      --text:#e5e7eb;         /* gray-200 */
+      --primary:#22c55e;      /* green-500 */
+      --primary-2:#16a34a;    /* green-600 */
+      --danger:#ef4444;       /* red-500 */
+      --warn:#f59e0b;         /* amber-500 */
+      --ring:#334155;         /* slate-700 */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 800px at 10% -10%, #1f2937 0%, transparent 60%),
+                  radial-gradient(1000px 600px at 110% 10%, #0b1324 0%, transparent 60%), var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+    header{
+      position:sticky; top:0; z-index:10; backdrop-filter:saturate(180%) blur(8px);
+      background:rgba(2,6,23,.6); border-bottom:1px solid #1f2937;
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:20px;}
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{width:36px; height:36px; display:grid; place-items:center; border-radius:10px; background:linear-gradient(135deg,#22c55e33,#22c55e11); border:1px solid #1e293b}
+    .logo i{width:18px; height:18px; border:2px solid var(--primary); border-left-color:transparent; border-radius:50%;}
+    .title{font-weight:700; letter-spacing:.2px}
+
+    nav{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+    .tab{background:#0b1222; border:1px solid #1e293b; color:#cbd5e1; padding:10px 14px; border-radius:12px; cursor:pointer}
+    .tab[disabled]{opacity:.5; cursor:not-allowed}
+    .tab.active{background:linear-gradient(180deg,#0b1222,#0a1020); border-color:#334155; box-shadow:inset 0 0 0 2px #172033}
+
+    .app-bar{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+    .chip{padding:6px 10px; border-radius:999px; border:1px solid #233049; color:#a5b4fc; background:#0a1020}
+    .btn{appearance:none; border:none; padding:10px 14px; border-radius:12px; background:var(--primary); color:#03130a; font-weight:700; cursor:pointer}
+    .btn:hover{background:var(--primary-2)}
+    .btn.outline{background:transparent; color:var(--text); border:1px solid #334155}
+    .btn.warn{background:var(--warn); color:#231a00}
+    .btn.danger{background:var(--danger); color:#2b0b0b}
+
+    main{max-width:1100px; margin:26px auto; padding:0 20px 60px}
+    section.card{background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.0));
+      border:1px solid #1f2937; border-radius:var(--radius); box-shadow:var(--shadow); padding:22px; margin-bottom:20px}
+    h2{margin:0 0 14px}
+    h3{margin:0 0 12px; color:#cbd5e1}
+
+    .grid{display:grid; gap:16px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media (max-width:900px){.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}}
+
+    label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:6px}
+    input,select,textarea{width:100%; background:#0b1222; color:var(--text); border:1px solid #233049; border-radius:12px; padding:10px 12px; outline:none}
+    input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #0b3f2b; border-color:#124632}
+
+    table{width:100%; border-collapse:collapse; background:#060a15; border:1px solid #1e2937; border-radius:12px; overflow:hidden}
+    th,td{padding:12px 10px; border-bottom:1px solid #1e293b; text-align:left}
+    th{color:#a7b5cf; background:#0a1020}
+    tbody tr:hover{background:#0c1325}
+    .status{padding:6px 10px; border-radius:999px; font-size:.8rem; border:1px solid #1e293b}
+    .ok{background:#062313; color:#86efac; border-color:#134e2f}
+    .busy{background:#2a0b0b; color:#fca5a5; border-color:#5b1515}
+    .info{background:#06283a; color:#8dd3ff; border-color:#114358}
+
+    .empty{color:#94a3b8; font-style:italic}
+    .row{display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap}
+    .grow{flex:1}
+
+    .toast{position:fixed; right:20px; bottom:20px; background:#0a1020; border:1px solid #1f2937; padding:12px 14px; border-radius:12px; box-shadow:var(--shadow); opacity:0; transform:translateY(6px); transition:.25s}
+    .toast.show{opacity:1; transform:translateY(0)}
+    .muted{color:var(--muted)}
+    .note{font-size:.9rem; color:#9ca3af}
+
+    .small{font-size:.85rem}
+    .filebox{display:flex; gap:8px; align-items:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="app-bar">
+        <div class="brand">
+          <div class="logo"><i></i></div>
+          <div>
+            <div class="title">Sistem Pendaftaran Organisasi</div>
+            <div class="muted" style="font-size:.9rem">Demo alur pendaftaran organisasi: Daftar • Upload Dokumen • Verifikasi Admin • Penerimaan Anggota</div>
+          </div>
+        </div>
+        <div id="userChip" class="chip" style="display:none"></div>
+        <button id="logoutBtn" class="btn outline" style="display:none">Logout</button>
+      </div>
+      <nav id="nav" style="display:none">
+        <button class="tab active" data-view="orgs-view">Lihat Organisasi</button>
+        <button class="tab" data-view="apply-view">Daftar Organisasi</button>
+        <button class="tab" data-view="manage-view" id="manageTab" style="display:none">Kelola (Admin)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- LOGIN -->
+    <section id="login-view" class="card">
+      <h2>Login</h2>
+      <p class="note">Akun demo: <strong>admin/123</strong>, <strong>pengurus/123</strong>, <strong>mahasiswa/123</strong>.</p>
+      <div class="grid grid-3">
+        <div>
+          <label>Username</label>
+          <input id="loginUser" placeholder="mis. admin" />
+        </div>
+        <div>
+          <label>Password</label>
+          <input id="loginPass" type="password" placeholder="123" />
+        </div>
+        <div>
+          <label>Peran (Role)</label>
+          <select id="loginRole">
+            <option>Admin</option>
+            <option>Pengurus</option>
+            <option>Mahasiswa</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:14px" class="row">
+        <button class="btn" id="loginBtn">Masuk</button>
+        <span class="muted">Demo sisi-klien tanpa server — prototipe alur pendaftaran.</span>
+      </div>
+    </section>
+
+    <!-- ORGS LIST -->
+    <section id="orgs-view" class="card" style="display:none">
+      <h2>Daftar Organisasi</h2>
+      <div class="grid grid-3">
+        <div>
+          <label>Cari</label>
+          <input id="searchOrg" placeholder="Nama / tipe / kegiatan…" />
+        </div>
+        <div>
+          <label>Kategori</label>
+          <input id="filterCat" placeholder="Contoh: Olahraga, Seni…" />
+        </div>
+        <div></div>
+      </div>
+      <div style="margin:12px 0" class="row">
+        <button class="btn outline" id="refreshOrgs">Muat Ulang</button>
+        <span class="note">Lihat organisasi yang sudah terdaftar dan status pendaftarannya.</span>
+      </div>
+      <div id="orgsTableWrap"></div>
+    </section>
+
+    <!-- APPLY (PENDAFTARAN ORGANISASI) -->
+    <section id="apply-view" class="card" style="display:none">
+      <h2>Form Pendaftaran Organisasi</h2>
+      <div class="grid grid-2">
+        <div>
+          <label>Nama Organisasi</label>
+          <input id="appName" placeholder="Contoh: UKM Fotografi" />
+
+          <label style="margin-top:8px">Kategori</label>
+          <input id="appCategory" placeholder="Olahraga / Seni / Akademik…" />
+
+          <label style="margin-top:8px">Deskripsi Singkat</label>
+          <textarea id="appDesc" rows="4" placeholder="Tujuan & kegiatan organisasi"></textarea>
+
+          <label style="margin-top:8px">Perwakilan</label>
+          <input id="appLeader" placeholder="Nama Ketua Organisasi" />
+
+          <div style="margin-top:8px" class="filebox">
+            <div style="flex:1">
+              <label>Bukti Pendaftaran (proposal/scan KTP/KTM)</label>
+              <input id="appFile" type="file" />
+              <div class="small muted">File tidak dikirim ke server — hanya disimpan sebagai nama & metadata demo.</div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="saveDraft">Simpan Draft</button>
+            <button class="btn outline" id="submitApp">Kirim Pendaftaran</button>
+          </div>
+        </div>
+        <div>
+          <h3>Aplikasi Saya</h3>
+          <div id="myApps"></div>
+          <h3 style="margin-top:12px">Petunjuk</h3>
+          <p class="note">Alur demo: Draft → Submitted → UnderReview → Approved/Rejected. Admin dapat menerima seluruh Anggota.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANAGE (ADMIN) -->
+    <section id="manage-view" class="card" style="display:none">
+      <h2>Kelola Pendaftaran (Admin)</h2>
+      <div id="pendingList"></div>
+      <h3 style="margin-top:12px">Semua Aplikasi</h3>
+      <div id="allApps"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ===== UTIL =====
+    const el = sel => document.querySelector(sel);
+    const showToast = (msg) => { const t = el('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2400); };
+    const todayISO = () => new Date().toISOString().slice(0,10);
+
+    // ===== DEMO ACCOUNTS =====
+    const ACCOUNTS = [
+      {username:'admin', password:'123', role:'Admin', name:'Admin'},
+      {username:'pengurus', password:'123', role:'Pengurus', name:'Pengurus'},
+      {username:'mahasiswa', password:'123', role:'Mahasiswa', name:'Mahasiswa'}
+    ];
+
+    let currentUser = null;
+
+    function loadSession(){
+      const raw = localStorage.getItem('SPO_user');
+      currentUser = raw ? JSON.parse(raw) : null;
+      if(currentUser){
+        el('#userChip').style.display='block';
+        el('#logoutBtn').style.display='inline-block';
+        el('#userChip').textContent = `${currentUser.name} • ${currentUser.role}`;
+        el('#login-view').style.display='none';
+        el('#nav').style.display='flex';
+        el('#manageTab').style.display = currentUser.role==='Admin' ? 'inline-block':'none';
+        switchView('orgs-view');
+      } else {
+        el('#userChip').style.display='none';
+        el('#logoutBtn').style.display='none';
+        el('#nav').style.display='none';
+        el('#login-view').style.display='block';
+      }
+    }
+
+    el('#loginBtn').addEventListener('click', ()=>{
+      const u = el('#loginUser').value.trim();
+      const p = el('#loginPass').value.trim();
+      const r = el('#loginRole').value.trim();
+      const match = ACCOUNTS.find(a=>a.username===u && a.password===p && a.role===r);
+      if(!match){ showToast('Login gagal. Coba admin/123, pengurus/123, mahasiswa/123'); return; }
+      currentUser = {username:match.username, role:match.role, name:match.name};
+      localStorage.setItem('SPO_user', JSON.stringify(currentUser));
+      loadSession(); showToast('Login berhasil');
+    });
+
+    el('#logoutBtn').addEventListener('click', ()=>{ localStorage.removeItem('SPO_user'); currentUser = null; loadSession(); showToast('Anda telah logout'); });
+
+    // ===== DATA STORE =====
+    function seedIfEmpty(){
+      if(!localStorage.getItem('SPO_orgs')){
+        const seed = [
+          {id:crypto.randomUUID(), name:'UKM Fotografi', category:'Seni', desc:'Komunitas fotografi kampus.'},
+          {id:crypto.randomUUID(), name:'Himatika', category:'Akademik', desc:'Himpunan Mahasiswa Matematika.'}
+        ];
+        localStorage.setItem('SPO_orgs', JSON.stringify(seed));
+      }
+      if(!localStorage.getItem('SPO_apps')){
+        const apps = [];
+        localStorage.setItem('SPO_apps', JSON.stringify(apps));
+      }
+    }
+
+    function getOrgs(){ return JSON.parse(localStorage.getItem('SPO_orgs')||'[]'); }
+    function saveOrgs(v){ localStorage.setItem('SPO_orgs', JSON.stringify(v)); }
+    function getApps(){ return JSON.parse(localStorage.getItem('SPO_apps')||'[]'); }
+    function saveApps(v){ localStorage.setItem('SPO_apps', JSON.stringify(v)); }
+
+    // ===== NAV / VIEWS =====
+    function switchView(id){
+      document.querySelectorAll('section.card').forEach(s=>s.style.display='none');
+      if(currentUser){ el('#orgs-view').style.display='block'; }
+      const to = el('#'+id); if(to) to.style.display='block';
+      document.querySelectorAll('nav .tab').forEach(t=>t.classList.remove('active'));
+      const tab = document.querySelector(`nav .tab[data-view="${id}"]`); if(tab) tab.classList.add('active');
+      // refresh
+      if(id==='orgs-view') renderOrgs();
+      if(id==='apply-view'){ renderMyApps(); }
+      if(id==='manage-view'){ renderPending(); renderAllApps(); }
+    }
+
+    document.querySelectorAll('nav .tab').forEach(t=>{ t.addEventListener('click', ()=> switchView(t.dataset.view)); });
+
+    // ===== ORGS LIST =====
+    function renderOrgs(){
+      const q = el('#searchOrg').value.toLowerCase();
+      const cat = el('#filterCat').value.toLowerCase();
+      const orgs = getOrgs().filter(o=>{
+        const okQ = !q || o.name.toLowerCase().includes(q) || (o.desc||'').toLowerCase().includes(q);
+        const okC = !cat || (o.category||'').toLowerCase().includes(cat);
+        return okQ && okC;
+      });
+      const apps = getApps();
+      const wrap = el('#orgsTableWrap');
+      if(orgs.length===0){ wrap.innerHTML = `<p class="empty">Tidak ada organisasi.</p>`; return; }
+      let html = `<table><thead><tr><th>Organisasi</th><th>Kategori</th><th>Deskripsi</th><th>Pendaftar</th><th>Status</th></tr></thead><tbody>`;
+      for(const o of orgs){
+        const app = apps.find(a=> a.orgName===o.name && a.status!=='draft');
+        const status = app ? `<span class="status info">${app.status}</span>` : `<span class="status ok">Terdaftar</span>`;
+        const pendaftar = apps.filter(a=>a.orgName===o.name).length;
+        html += `<tr><td>${o.name}</td><td>${o.category}</td><td>${o.desc||'-'}</td><td>${pendaftar}</td><td>${status}</td></tr>`;
+      }
+      html += `</tbody></table>`;
+      wrap.innerHTML = html;
+    }
+
+    el('#refreshOrgs').addEventListener('click', renderOrgs);
+    el('#searchOrg').addEventListener('input', renderOrgs);
+    el('#filterCat').addEventListener('input', renderOrgs);
+
+    // ===== APPLY / APPLICATIONS =====
+    function renderMyApps(){
+      if(!currentUser){ el('#myApps').innerHTML = `<p class="empty">Login untuk melihat aplikasi Anda.</p>`; return; }
+      const mine = getApps().filter(a=> a.by===currentUser.username);
+      const wrap = el('#myApps');
+      if(mine.length===0){ wrap.innerHTML = `<p class="empty">Belum ada aplikasi.</p>`; return; }
+      let html = `<table><thead><tr><th>Nama</th><th>Tanggal</th><th>Status</th><th></th></tr></thead><tbody>`;
+      for(const a of mine){
+        html += `<tr><td>${a.orgName}</td><td>${a.date}</td><td><span class="status ${a.status==='Completed'?'ok': a.status==='Rejected'?'busy':'info'}">${a.status}</span></td><td>`;
+        if(a.status==='draft') html += `<button class="btn" data-edit="${a.id}">Edit</button> <button class="btn outline" data-submit="${a.id}">Kirim</button>`;
+        if(a.status==='UnderReview') html += `<button class="btn outline" data-msg="${a.id}">Lihat</button>`;
+        if(a.status==='PaymentPending') html += `<button class="btn" data-pay="${a.id}">Bayar</button>`;
+        if(a.status==='Completed') html += `<button class="btn outline" data-view="${a.id}">Buka</button>`;
+        html += ` <button class="btn danger" data-cancel="${a.id}">Hapus</button></td></tr>`;
+      }
+      html += `</tbody></table>`;
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('[data-edit]').forEach(btn=>{ btn.addEventListener('click', ()=>{ const id=btn.dataset.edit; const a = getApps().find(x=>x.id===id); if(!a) return; el('#appName').value=a.orgName; el('#appCategory').value=a.category; el('#appDesc').value=a.desc; el('#appLeader').value=a.leader; el('#saveDraft').dataset.editing = id; showToast('Mode edit draft'); switchView('apply-view'); }); });
+      wrap.querySelectorAll('[data-submit]').forEach(btn=>{ btn.addEventListener('click', ()=>{ const id=btn.dataset.submit; submitApplication(id); }); });
+      wrap.querySelectorAll('[data-pay]').forEach(btn=>{ btn.addEventListener('click', ()=>{ const id=btn.dataset.pay; payApplication(id); }); });
+      wrap.querySelectorAll('[data-cancel]').forEach(btn=>{ btn.addEventListener('click', ()=>{ const id=btn.dataset.cancel; const n = getApps().filter(x=>x.id!==id); saveApps(n); renderMyApps(); renderAllApps(); renderOrgs(); showToast('Aplikasi dihapus'); }); });
+    }
+
+    el('#saveDraft').addEventListener('click', ()=>{
+      const name = el('#appName').value.trim(); const cat = el('#appCategory').value.trim(); const desc = el('#appDesc').value.trim(); const leader = el('#appLeader').value.trim();
+      if(!name || !leader){ showToast('Nama organisasi & perwakilan wajib'); return; }
+      const apps = getApps(); const editing = el('#saveDraft').dataset.editing;
+      if(editing){ const idx = apps.findIndex(a=>a.id===editing); if(idx>=0){ apps[idx].orgName=name; apps[idx].category=cat; apps[idx].desc=desc; apps[idx].leader=leader; apps[idx].file = el('#appFile').files[0] ? el('#appFile').files[0].name : apps[idx].file; showToast('Draft diperbarui'); delete el('#saveDraft').dataset.editing; } }
+      else { apps.push({ id:crypto.randomUUID(), orgName:name, category:cat, desc, leader, by: currentUser ? currentUser.username : 'guest', date: todayISO(), status:'draft', file: el('#appFile').files[0] ? el('#appFile').files[0].name : null }); showToast('Draft tersimpan'); }
+      saveApps(apps); renderMyApps(); renderAllApps(); renderOrgs();
+      // clear form
+      el('#appName').value=''; el('#appCategory').value=''; el('#appDesc').value=''; el('#appLeader').value=''; el('#appFile').value=null;
+    });
+
+    el('#submitApp').addEventListener('click', ()=>{
+      if(!currentUser){ showToast('Login terlebih dahulu'); return; }
+      const name = el('#appName').value.trim(); const cat = el('#appCategory').value.trim(); const desc = el('#appDesc').value.trim(); const leader = el('#appLeader').value.trim();
+      if(!name || !leader){ showToast('Lengkapi nama & perwakilan'); return; }
+      const apps = getApps();
+      // if there's an existing draft by this user for same name, remove it
+      const existingDraft = apps.find(a=> a.orgName===name && a.by===currentUser.username && a.status==='draft');
+      if(existingDraft){ existingDraft.category=cat; existingDraft.desc=desc; existingDraft.leader=leader; existingDraft.status='Submitted'; existingDraft.date = todayISO(); existingDraft.file = el('#appFile').files[0] ? el('#appFile').files[0].name : existingDraft.file; showToast('Pendaftaran dikirim'); }
+      else { apps.push({ id:crypto.randomUUID(), orgName:name, category:cat, desc, leader, by: currentUser.username, date: todayISO(), status:'Submitted', file: el('#appFile').files[0] ? el('#appFile').files[0].name : null }); showToast('Pendaftaran dikirim'); }
+      saveApps(apps); renderMyApps(); renderAllApps(); renderOrgs();
+      // clear form
+      el('#appName').value=''; el('#appCategory').value=''; el('#appDesc').value=''; el('#appLeader').value=''; el('#appFile').value=null;
+    });
+
+    function submitApplication(id){ const apps = getApps(); const a = apps.find(x=>x.id===id); if(!a) return; a.status='Submitted'; a.date = todayISO(); saveApps(apps); renderMyApps(); renderAllApps(); renderOrgs(); showToast('Aplikasi terkirim'); }
+
+    function payApplication(id){ const apps = getApps(); const a = apps.find(x=>x.id===id); if(!a) return; // simulate payment
+      a.status='Completed'; saveApps(apps); renderMyApps(); renderAllApps(); renderOrgs(); showToast('Pembayaran berhasil — pendaftaran selesai'); }
+
+    // ===== ADMIN – PENDING & ALL APPS =====
+    function renderPending(){ if(!currentUser || currentUser.role!=='Admin'){ el('#pendingList').innerHTML=''; return; }
+      const apps = getApps().filter(a=> a.status==='Submitted' || a.status==='UnderReview' || a.status==='PaymentPending');
+      if(apps.length===0){ el('#pendingList').innerHTML = `<p class="empty">Tidak ada aplikasi menunggu.</p>`; return; }
+      let html = `<h3>Aplikasi Menunggu</h3><table><thead><tr><th>Organisasi</th><th>Oleh</th><th>Tanggal</th><th>Status</th><th></th></tr></thead><tbody>`;
+      for(const a of apps){ html += `<tr><td>${a.orgName}</td><td>${a.by}</td><td>${a.date}</td><td><span class="status info">${a.status}</span></td><td>`;
+        html += `<button class="btn" data-verify="${a.id}">Verifikasi</button> <button class="btn outline" data-request="${a.id}">Minta Perbaikan</button> <button class="btn danger" data-reject="${a.id}">Tolak</button>`;
+        html += `</td></tr>`; }
+      html += `</tbody></table>`;
+      el('#pendingList').innerHTML = html;
+      el('#pendingList').querySelectorAll('[data-verify]').forEach(btn=>{ btn.addEventListener('click', ()=>{ const id=btn.dataset.verify; adminVerify(id); }); });
+      el('#pendingList').querySelectorAll('[data-request]').forEach(btn=>{ btn.addEventListener('click', ()=>{ const id=btn.dataset.request; adminRequestFix(id); }); });
+      el('#pendingList').querySelectorAll('[data-reject]').forEach(btn=>{ btn.addEventListener('click', ()=>{ const id=btn.dataset.reject; adminReject(id); }); });
+    }
+
+    function renderAllApps(){ if(!currentUser || currentUser.role!=='Admin'){ el('#allApps').innerHTML=''; return; }
+      const apps = getApps(); if(apps.length===0){ el('#allApps').innerHTML = `<p class="empty">Belum ada aplikasi.</p>`; return; }
+      let html = `<table><thead><tr><th>Org</th><th>Oleh</th><th>Tanggal</th><th>Status</th><th></th></tr></thead><tbody>`;
+      for(const a of apps){ html += `<tr><td>${a.orgName}</td><td>${a.by}</td><td>${a.date}</td><td><span class="status ${a.status==='Completed'?'ok': a.status==='Rejected'?'busy':'info'}">${a.status}</span></td><td>`;
+        if(a.status==='Submitted') html += `<button class="btn" data-verify2="${a.id}">Verifikasi</button>`;
+        if(a.status==='UnderReview') html += `<button class="btn outline" data-accept="${a.id}">Terima</button> <button class="btn danger" data-reject2="${a.id}">Tolak</button>`;
+        html += `</td></tr>`;
+      }
+      html += `</tbody></table>`;
+      el('#allApps').innerHTML = html;
+      el('#allApps').querySelectorAll('[data-verify2]').forEach(btn=>{ btn.addEventListener('click', ()=>{ adminVerify(btn.dataset.verify2); }); });
+      el('#allApps').querySelectorAll('[data-accept]').forEach(btn=>{ btn.addEventListener('click', ()=>{ adminAccept(btn.dataset.accept); }); });
+      el('#allApps').querySelectorAll('[data-reject2]').forEach(btn=>{ btn.addEventListener('click', ()=>{ adminReject(btn.dataset.reject2); }); });
+    }
+
+    function adminVerify(id){ const apps = getApps(); const a = apps.find(x=>x.id===id); if(!a) return; a.status='UnderReview'; saveApps(apps); renderPending(); renderAllApps(); renderMyApps(); showToast('Status: UnderReview'); }
+    function adminRequestFix(id){ const apps = getApps(); const a = apps.find(x=>x.id===id); if(!a) return; a.status='NeedsFix'; saveApps(apps); renderPending(); renderAllApps(); renderMyApps(); showToast('Diminta perbaikan ke pendaftar'); }
+    function adminReject(id){ const apps = getApps(); const a = apps.find(x=>x.id===id); if(!a) return; a.status='Rejected'; saveApps(apps); renderPending(); renderAllApps(); renderMyApps(); showToast('Aplikasi ditolak'); }
+    function adminAccept(id){ const apps = getApps(); const a = apps.find(x=>x.id===id); if(!a) return; // accept -> may require payment
+      a.status='PaymentPending'; saveApps(apps); renderPending(); renderAllApps(); renderMyApps(); showToast('Diterima — menunggu pembayaran');
+    }
+
+    // ===== INIT =====
+    seedIfEmpty(); loadSession(); renderOrgs();
+
+  </script>
+</body>
+</html>
